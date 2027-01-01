@@ -47,7 +47,7 @@ process.chdir(require('node:path').join(__dirname, '..'));
       await page.locator('.row').filter({hasText: 'PHO BO'}).locator('.menu-add').first().click();
       await page.waitForFunction(() => !document.querySelector('#menu-cart').hidden);
       assert.equal(await page.locator('#menu-cart-count').textContent(), '1 Artikel');
-      assert.equal(await page.locator('#menu-cart-total').textContent(), '15,90 €');
+      assert.equal(await page.locator('#menu-cart-total').textContent(), '14,31 €');
 
       await page.locator('#booking').scrollIntoViewIfNeeded();
       await page.evaluate(() => { window.open = url => { window.__whatsappUrl = url; }; });
@@ -55,8 +55,9 @@ process.chdir(require('node:path').join(__dirname, '..'));
       assert.equal(await page.locator('#order-time').getAttribute('step'), '60');
       const openWeekday = await page.evaluate(() => {
         const date = new Date();
-        do date.setDate(date.getDate() + 1); while (![1, 3, 4, 5].includes(date.getDay()));
-        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+        const iso = () => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+        do date.setDate(date.getDate() + 1); while (date.getDay() !== 2 || isHoliday(iso()));
+        return iso();
       });
       await page.locator('#reservation-name').fill('Max Mustermann');
       await page.locator('#reservation-phone').fill('+49 170 1234567');
@@ -64,12 +65,26 @@ process.chdir(require('node:path').join(__dirname, '..'));
       await page.locator('#reservation-time').fill('15:07');
       await page.locator('#reservation-form button[type="submit"]').click();
       assert.equal(await page.evaluate(() => window.__whatsappUrl), undefined);
-      assert((await page.locator('#booking-message').textContent()).includes('11:30'));
+      assert((await page.locator('#booking-message').textContent()).includes('16:30'));
       await page.locator('#reservation-time').fill('19:07');
       await page.locator('#reservation-form button[type="submit"]').click();
       const reservationUrl = await page.evaluate(() => window.__whatsappUrl);
       assert(reservationUrl.startsWith('https://wa.me/491739268345?text='));
       assert(decodeURIComponent(reservationUrl).includes('Tisch reservieren'));
+
+      // Hamburg holidays open at 12:00, ordinary weekdays at 16:30.
+      const holidayHours = await page.evaluate(() => ({
+        holidays: ['2027-01-01', '2027-03-26', '2027-03-29', '2027-05-06', '2027-05-17', '2028-04-14', '2028-04-17', '2028-05-01', '2028-05-25', '2028-06-05', '2028-10-03', '2028-10-31', '2028-12-25', '2028-12-26']
+          .filter(date => !isWithinOpeningHours(date, '12:00') || isWithinOpeningHours(date, '11:59') || isWithinOpeningHours(date, '22:01')),
+        weekdays: ['2027-03-25', '2027-03-30', '2027-05-07', '2027-05-18', '2027-12-24'].filter(date => isWithinOpeningHours(date, '16:29') || !isWithinOpeningHours(date, '16:30')),
+        sunday: isWithinOpeningHours('2027-01-03', '12:00')
+      }));
+      assert.deepEqual(holidayHours, {holidays: [], weekdays: [], sunday: true});
+      await page.evaluate(() => { window.__whatsappUrl = undefined; });
+      await page.locator('#reservation-date').fill(`${new Date().getFullYear() + 1}-12-25`);
+      await page.locator('#reservation-time').fill('12:30');
+      await page.locator('#reservation-form button[type="submit"]').click();
+      assert(decodeURIComponent(await page.evaluate(() => window.__whatsappUrl)).includes('12:30 Uhr'));
 
       await page.locator('#order-tab').click();
       await page.locator('#order-name').fill('Max Mustermann');
@@ -86,7 +101,9 @@ process.chdir(require('node:path').join(__dirname, '..'));
       assert(orderUrl.startsWith('https://wa.me/491739268345?text='));
       assert(orderMessage.includes('1× 40A · PHO BO'));
       assert(orderMessage.includes('2× S43 · LA MAISON ROLL'));
-      assert(orderMessage.includes('Gesamtsumme: 31,70 €'));
+      assert(orderMessage.includes('zur Abholung bestellen'));
+      assert(orderMessage.includes('10 % Abholrabatt'));
+      assert(orderMessage.includes('Gesamtsumme: 28,53 €'));
       await page.locator('#booking').screenshot({path:'tmp/qa/1440-booking.png', style:'.nav,.full-menu-nav,.totop{visibility:hidden !important}'});
     }
     const bento4 = page.locator('.row').filter({hasText: 'BENTO 4'});

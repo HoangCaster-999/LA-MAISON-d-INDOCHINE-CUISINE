@@ -83,14 +83,12 @@ for (const category of categories) {
   }
 }
 const html = read('site/index.html');
-const lunchCodes = [...html.matchAll(/class="lunch__num">(M\d+)</g)].map(match => match[1]);
-assert.equal(new Set(lunchCodes).size, lunchCodes.length, 'Duplicate lunch code');
-assert(!/Mì Xào Rau|22159|11:30–15:00|11:30–22:00|<b>Hinweis<\/b>/.test(html));
+assert(!/Mittag|lunch|Ruhetag|11:30|22159|<b>Hinweis<\/b>/.test(html));
 assert(!html.match(/id="gallery"[\s\S]*?<\/section>/)[0].includes('<img'));
-assert(html.includes('Mo–Fr 11:30–14:30'));
+assert(html.includes('Montag – Freitag</b><span>16:30–22:00'));
 assert(html.includes('Samstag</b><span>12:00–22:00'));
 assert(html.includes('Bekassinenau 67 · 22147 Hamburg'));
 for (const match of html.matchAll(/(?:src|href)="(assets\/[^"#]+)"/g)) {
   assert(fs.existsSync(path.join(root, 'site', match[1])), `Missing asset: ${match[1]}`);
 }
-console.log(`PASS: ${items.length} menu entries; codes, prices, allergens, soup variants, drinks, platters, Bento 4 text, images, lunch, hours and address.`);
+console.log(`PASS: ${items.length} menu entries; codes, prices, allergens, soup variants, drinks, platters, Bento 4 text, images, hours and address.`);

@@ -285,7 +285,6 @@ ul{margin:0;padding:0;list-style:none}
 .hours__list li:last-child{border-bottom:0}
 .hours__list b{font-weight:400;color:var(--cream)}
 .hours__list span{color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
-.hours__closed{margin-top:16px;display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;background:rgba(179,36,28,.18);border:1px solid rgba(179,36,28,.5);color:#ffb4ac;font-size:13px;letter-spacing:.06em}
 .hours__addr{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--text-dim)}
 .hours__addr a{color:var(--gold)}
 
@@ -370,59 +369,6 @@ ul{margin:0;padding:0;list-style:none}
 .values li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
 .values i{flex:none;width:7px;height:7px;margin-top:9px;rotate:45deg;background:var(--gold)}
 @media (max-width:560px){.values{grid-template-columns:1fr}}
-
-/* ==========================================================================
-   Mittagskarte
-   ========================================================================== */
-.lunch{position:relative}
-.lunch__cloud{width:min(520px,84%);margin:0 auto 6px;opacity:0;transform:translateY(24px) scale(.94);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
-.lunch__cloud.is-in{opacity:.95;transform:none}
-.lunch__cloud img{animation:float 5.5s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(224,151,31,.2))}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-
-.lunch__badge{
-  display:inline-flex;flex-direction:column;align-items:center;gap:2px;
-  margin:26px auto 0;padding:16px 34px;border-radius:14px;
-  background:linear-gradient(135deg,rgba(255,207,112,.16),rgba(255,154,41,.08));
-  border:1px solid var(--line-strong);
-}
-.lunch__badge b{font-family:var(--display);color:var(--gold);font-size:clamp(22px,2.4vw,30px);line-height:1.1}
-.lunch__badge small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)}
-
-.lunch__grid{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,4vw,56px);margin-top:clamp(30px,4vw,46px)}
-.lunch__item{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
-.lunch__item:not(:has(.lunch__thumb)){grid-template-columns:1fr;padding-left:52px;min-height:112px}
-.lunch__thumb{position:relative;display:grid;place-items:center;width:112px;aspect-ratio:1;margin:0;border-radius:50%;background:radial-gradient(circle,rgba(228,192,122,.15),rgba(228,192,122,.03) 62%,transparent 64%)}
-.lunch__thumb img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.lunch__item:hover .lunch__thumb img{transform:translateY(-3px) scale(1.035)}
-/* Kein passendes Foto vorhanden – Hauslogo statt fremdem Gericht */
-.lunch__thumb--plain{background:radial-gradient(circle,rgba(228,192,122,.09),transparent 62%)}
-.lunch__thumb--plain img{width:66%;height:66%;opacity:.5;filter:none}
-.lunch__num{
-  position:absolute;left:0;top:18px;z-index:1;display:grid;place-items:center;width:36px;height:36px;
-  border:1px solid var(--line-strong);border-radius:50%;color:var(--cream);background:var(--ink-soft);
-  font-family:var(--serif);font-size:12px;font-weight:700;
-}
-.lunch__item h4{display:flex;justify-content:space-between;gap:16px;align-items:baseline;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.05em;color:var(--gold)}
-.lunch__item h4 span{color:var(--cream);font-family:var(--body);font-size:15px;white-space:nowrap}
-.lunch__item p{margin-top:7px;font-size:14.5px;line-height:1.62;color:var(--text-dim)}
-@media (max-width:900px){.lunch__grid{grid-template-columns:1fr}}
-@media (max-width:520px){
-  .lunch__item{grid-template-columns:86px minmax(0,1fr);gap:14px}
-  .lunch__item:not(:has(.lunch__thumb)){grid-template-columns:1fr;padding-left:44px;min-height:96px}
-  .lunch__thumb{width:86px}
-  .lunch__num{width:30px;height:30px;top:17px;font-size:10px}
-  .lunch__item h4{display:block;font-size:15px}
-  .lunch__item h4 span{display:block;margin-top:3px;font-size:13px}
-  .lunch__item p{font-size:13px}
-}
-
-.lunch__photos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,24px);margin-top:clamp(34px,4vw,48px)}
-.lunch__photos figure{margin:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--card-solid)}
-.lunch__photos img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .7s ease}
-.lunch__photos figure:hover img{transform:scale(1.04)}
-.lunch__photos figcaption{padding:12px 18px 14px;color:var(--gold);font-family:var(--serif);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-@media (max-width:640px){.lunch__photos{grid-template-columns:1fr}}
 
 .note{
   margin-top:clamp(30px,4vw,44px);padding:22px 28px;text-align:center;
@@ -597,7 +543,6 @@ ul{margin:0;padding:0;list-style:none}
 .menu-add:hover,.menu-add:focus-visible{outline:0;background:var(--gold);border-color:var(--gold);color:#291c0b}
 .menu-add:active{transform:scale(.97)}
 .menu-add.is-added{background:#2e8a63;border-color:#55b88b;color:#fff}
-.lunch__copy>.menu-add{margin-top:12px}
 
 /* ---------- Platten & große Bento-Sets ---------- */
 .platter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:clamp(18px,2vw,28px)}

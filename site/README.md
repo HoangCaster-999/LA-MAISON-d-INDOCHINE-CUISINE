@@ -10,7 +10,7 @@ Sau đó truy cập http://127.0.0.1:8000.
 
 ## Nguồn đang sử dụng
 
-- `index.html`: khung trang, Mittagskarte, giờ mở cửa, địa chỉ và nội dung Atmosphäre.
+- `index.html`: khung trang, form đặt bàn/đặt món, giờ mở cửa, địa chỉ và nội dung Atmosphäre.
 - `assets/menu-data.js`: dữ liệu thực đơn đầy đủ, 13 nhóm và 114 mục hiển thị.
 - `assets/full-menu.js`: dựng thực đơn và bộ lọc Alle / Vegetarisch / Scharf dùng chung cho desktop và mobile.
 - `assets/site.css`: giao diện và responsive.
@@ -27,14 +27,14 @@ Mỗi biến thể có dạng `[tên, giá, allergen tùy chọn]`.
 không dùng ảnh thay thế. `hero` trong dữ liệu là metadata cũ, không được render.
 Bento 4 dùng ảnh gốc người dùng gửi tại `assets/bento-4.jpg` và có đúng nội dung, giá 23,50 €.
 
-## Mittag và thông tin nhà hàng
+## Giờ mở cửa và đặt món
 
-- Mittag: Mo–Fr 11:30–14:30, trừ thứ Ba và ngày lễ.
-- Mo–Fr: 11:30–14:30 và 16:30–22:00; Dienstag Ruhetag.
-- Samstag, Sonntag & Feiertage: 12:00–22:00.
+- Montag–Freitag: 16:30–22:00 (thứ Ba mở bình thường).
+- Samstag, Sonntag & Feiertage: 12:00–22:00. Form tự nhận biết ngày lễ của Hamburg
+  (`isHoliday` trong `app.js`) và nhận từ 12:00, kể cả khi lễ rơi vào thứ 2–6.
+- Không còn Mittagstisch.
+- Đặt món chỉ Abholung, giảm 10 % toàn bộ món. Lieferung chưa bật, chờ chủ tiệm xác nhận.
 - Bekassinenau 67, 22147 Hamburg.
-- Đã xóa món Mittag M7. Giữ M10 Sushi Mix / M11 Poké Bowl theo PDF và website gốc;
-  source không có M12–M19.
 
 `index-original.html` là bản lưu tham khảo có sẵn, không phải trang chính và không được sửa.
 `assets/lunch-menu.js` và `lunch-menu.css` thuộc renderer cũ, không được `index.html` tải.

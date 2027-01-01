@@ -30,7 +30,7 @@ document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
 const sections = [...document.querySelectorAll('main section[id]')];
 const activeSection = new IntersectionObserver(entries => entries.forEach(entry => {
   if (!entry.isIntersecting) return;
-  const activeHash = entry.target.id === 'full-menu' ? '#menu' : `#${entry.target.id}`;
+  const activeHash = `#${entry.target.id}`;
   links.forEach(link => link.classList.toggle('is-active', link.hash === activeHash));
 }), { rootMargin: '-35% 0px -55%' });
 sections.forEach(section => activeSection.observe(section));
@@ -125,12 +125,9 @@ document.querySelectorAll('[data-booking-mode]').forEach(link => link.addEventLi
 
 const today = new Date();
 const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const firstOpenDay = new Date(today);
-if (firstOpenDay.getDay() === 2) firstOpenDay.setDate(firstOpenDay.getDate() + 1);
-const defaultDate = new Date(firstOpenDay.getTime() - firstOpenDay.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 document.querySelectorAll('.booking-form input[type="date"]').forEach(input => {
   input.min = localToday;
-  if (!input.value) input.value = defaultDate;
+  if (!input.value) input.value = localToday;
 });
 
 const menuOptions = document.querySelector('#menu-dishes');
@@ -139,9 +136,9 @@ const menuCart = document.querySelector('#menu-cart');
 const menuCatalog = new Map();
 const priceToCents = price => Math.round(Number(price.replace('.', '').replace(',', '.')) * 100);
 const formatEuros = cents => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
-// Abholrabatt gilt für die ganze Karte, nicht für den Mittagstisch (M1–M10).
+// Abholrabatt gilt für die ganze Karte.
 const PICKUP_DISCOUNT = 0.1;
-const addToCatalog = (label, price, lunch = false) => menuCatalog.set(label, { price, cents: priceToCents(price), lunch });
+const addToCatalog = (label, price) => menuCatalog.set(label, { price, cents: priceToCents(price) });
 
 if (typeof MENU !== 'undefined') {
   MENU.flatMap(category => category.groups.flatMap(group => group.items)).forEach(item => {
@@ -150,24 +147,6 @@ if (typeof MENU !== 'undefined') {
     item.variants?.forEach(([variant, price]) => addToCatalog(`${baseLabel} — ${variant}`, price));
   });
 }
-
-document.querySelectorAll('.lunch__item').forEach(item => {
-  const code = item.querySelector('.lunch__num')?.textContent.trim();
-  const heading = item.querySelector('.lunch__copy h4');
-  const price = heading?.querySelector('span')?.textContent.replace('€', '').trim();
-  if (!code || !heading || !price) return;
-  const name = [...heading.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim();
-  const label = `${code} · ${name}`;
-  addToCatalog(label, price, true);
-  const button = document.createElement('button');
-  button.className = 'menu-add';
-  button.type = 'button';
-  button.dataset.orderLabel = label;
-  button.dataset.orderPrice = price;
-  button.textContent = '+ Bestellen';
-  button.setAttribute('aria-label', `${label} für ${price} Euro hinzufügen`);
-  item.querySelector('.lunch__copy').append(button);
-});
 
 menuCatalog.forEach(({ price }, label) => {
   const option = document.createElement('option');
@@ -200,10 +179,9 @@ const orderSummary = () => {
     const cents = (entry?.cents || 0) * quantity;
     summary.count += quantity;
     summary.subtotal += cents;
-    if (entry && !entry.lunch) summary.discountable += cents;
     return summary;
-  }, { count: 0, subtotal: 0, discountable: 0 });
-  summary.discount = Math.round(summary.discountable * PICKUP_DISCOUNT);
+  }, { count: 0, subtotal: 0 });
+  summary.discount = Math.round(summary.subtotal * PICKUP_DISCOUNT);
   summary.total = summary.subtotal - summary.discount;
   return summary;
 };
@@ -258,25 +236,34 @@ document.addEventListener('click', event => {
 
 const value = (form, name) => form.elements[name].value.trim();
 const dateLabel = date => new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(new Date(`${date}T12:00:00`));
-const isWithinOpeningHours = (day, time) => {
+// Gesetzliche Feiertage in Hamburg; die beweglichen richten sich nach Ostersonntag.
+const easterSunday = year => {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return Date.UTC(year, Math.floor(n / 31) - 1, (n % 31) + 1);
+};
+const isHoliday = date => {
+  if (['01-01', '05-01', '10-03', '10-31', '12-25', '12-26'].includes(date.slice(5))) return true;
+  const offset = (Date.parse(date) - easterSunday(Number(date.slice(0, 4)))) / 86400000;
+  return [-2, 1, 39, 50].includes(offset); // Karfreitag, Ostermontag, Himmelfahrt, Pfingstmontag
+};
+const opensAtNoon = date => [0, 6].includes(new Date(`${date}T12:00:00`).getDay()) || isHoliday(date);
+const isWithinOpeningHours = (date, time) => {
   const minutes = time.split(':').reduce((hours, part) => hours * 60 + Number(part));
-  const periods = day === 0 || day === 6 ? [[720, 1320]] : [[690, 870], [990, 1320]];
-  return periods.some(([open, close]) => minutes >= open && minutes <= close);
+  return minutes >= (opensAtNoon(date) ? 720 : 990) && minutes <= 1320;
 };
 
 bookingForms.forEach(form => form.addEventListener('submit', event => {
   event.preventDefault();
   if (!form.reportValidity()) return;
-  const day = new Date(`${value(form, 'date')}T12:00:00`).getDay();
-  if (day === 2) {
-    bookingMessage.textContent = 'Dienstag ist Ruhetag. Bitte wählen Sie einen anderen Tag.';
-    bookingMessage.classList.add('is-visible');
-    return;
-  }
-  if (!isWithinOpeningHours(day, value(form, 'time'))) {
-    bookingMessage.textContent = day === 0 || day === 6
+  const date = value(form, 'date');
+  if (!isWithinOpeningHours(date, value(form, 'time'))) {
+    bookingMessage.textContent = opensAtNoon(date)
       ? 'Bitte wählen Sie eine Uhrzeit zwischen 12:00 und 22:00 Uhr.'
-      : 'Bitte wählen Sie eine Uhrzeit zwischen 11:30–14:30 oder 16:30–22:00 Uhr.';
+      : 'Bitte wählen Sie eine Uhrzeit zwischen 16:30 und 22:00 Uhr.';
     bookingMessage.classList.add('is-visible');
     return;
   }
@@ -293,7 +280,7 @@ bookingForms.forEach(form => form.addEventListener('submit', event => {
       value(form, 'note') ? `Wünsche: ${value(form, 'note')}` : null
     ];
   } else {
-    const { subtotal, discountable, discount, total } = orderSummary();
+    const { subtotal, discount, total } = orderSummary();
     const items = [...form.querySelectorAll('.order-row')].map(row => {
       const dish = row.querySelector('[name="item"]').value.trim();
       const quantity = row.querySelector('[name="quantity"]').value;
@@ -306,7 +293,7 @@ bookingForms.forEach(form => form.addEventListener('submit', event => {
       `Abholung: ${dateLabel(value(form, 'date'))}, ${value(form, 'time')} Uhr`, '',
       'Bestellung:', ...items, '',
       discount ? `*Zwischensumme:* ${formatEuros(subtotal)}` : null,
-      discount ? `*10 % Abholrabatt:* −${formatEuros(discount)}${subtotal > discountable ? ' (ohne Mittagstisch)' : ''}` : null,
+      discount ? `*10 % Abholrabatt:* −${formatEuros(discount)}` : null,
       subtotal ? `*Gesamtsumme: ${formatEuros(total)}*` : null,
       value(form, 'note') ? `Hinweise: ${value(form, 'note')}` : null
     ];
