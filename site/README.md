@@ -33,7 +33,8 @@ Bento 4 dùng ảnh gốc người dùng gửi tại `assets/bento-4.jpg` và c�
 - Samstag, Sonntag & Feiertage: 12:00–22:00. Form tự nhận biết ngày lễ của Hamburg
   (`isHoliday` trong `app.js`) và nhận từ 12:00, kể cả khi lễ rơi vào thứ 2–6.
 - Không còn Mittagstisch.
-- Đặt món chỉ Abholung, giảm 10 % toàn bộ món. Lieferung chưa bật, chờ chủ tiệm xác nhận.
+- Abholung giảm 10 % toàn bộ món; Lieferung không giảm, phí giao 0 €, không có đơn tối thiểu hay giới hạn khu vực.
+- Giờ Abholung và Lieferung theo giờ mở cửa.
 - Bekassinenau 67, 22147 Hamburg.
 
 `index-original.html` là bản lưu tham khảo có sẵn, không phải trang chính và không được sửa.

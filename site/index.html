@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#291313">
-  <meta name="description" content="LA MAISON d’INDOCHINE CUISINE · Bekassinenau 67, 22147 Hamburg · Vietnamesische und asiatische Küche, Sushi und Tischreservierung.">
+  <meta name="description" content="LA MAISON d’INDOCHINE CUISINE · Bekassinenau 67, 22147 Hamburg · Vietnamesische und asiatische Küche, Sushi, Lieferung, Abholung und Tischreservierung.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="LA MAISON d’INDOCHINE CUISINE">
-  <meta property="og:description" content="LA MAISON d’INDOCHINE CUISINE · Bekassinenau 67, 22147 Hamburg · Vietnamesische und asiatische Küche, Sushi und Tischreservierung.">
+  <meta property="og:description" content="LA MAISON d’INDOCHINE CUISINE · Bekassinenau 67, 22147 Hamburg · Vietnamesische und asiatische Küche, Sushi, Lieferung, Abholung und Tischreservierung.">
   <meta property="og:image" content="assets/logo-mark.webp">
   <meta property="og:image:alt" content="Logo LA MAISON d’INDOCHINE CUISINE">
   <meta name="twitter:card" content="summary">
@@ -40,7 +40,7 @@
         <div class="hero__aside reveal">
           <p class="hero__sub">In einem lebendigen Viertel ist ein Restaurant nicht nur ein Ort zum Essen. Es ist auch ein Treffpunkt für Nachbarn, Familien und Freunde.</p>
           <div class="hero__cta"><a class="btn btn--gold" href="#booking" data-booking-mode="reservation">Jetzt reservieren</a><a class="btn btn--ghost" href="#menu">Speisekarte entdecken</a></div>
-          <div class="hero__facts" aria-label="Restaurant Informationen"><span><b>Bestellen</b> Zur Abholung</span><span><b>Adresse</b> Bekassinenau 67</span><span><b>Küche</b> Vietnamesisch · Asiatisch</span></div>
+          <div class="hero__facts" aria-label="Restaurant Informationen"><span><b>Bestellen</b> Lieferung · Abholung</span><span><b>Adresse</b> Bekassinenau 67</span><span><b>Küche</b> Vietnamesisch · Asiatisch</span></div>
         </div>
       </div>
       <div class="hero__strip shell">
@@ -92,14 +92,14 @@
         <div class="booking__intro reveal">
           <p class="eyebrow">Einfach per WhatsApp</p>
           <h2 class="title">Tisch oder Lieblings&shy;gericht?</h2>
-          <p class="lede intro-copy">Senden Sie Ihre Reservierung oder Abholbestellung direkt an uns. Wir melden uns zur Bestätigung per WhatsApp.</p>
+          <p class="lede intro-copy">Senden Sie Ihre Reservierung oder Bestellung – zur Abholung oder Lieferung – direkt an uns. Wir melden uns zur Bestätigung per WhatsApp.</p>
           <p class="booking__whatsapp">WhatsApp <a href="https://wa.me/491739268345">0173 9268345</a></p>
           <figure class="booking__image"><img src="assets/quan-08.jpg" alt="Gedeckter Tisch im La Maison d’Indochine" loading="lazy"></figure>
           <p class="booking__note"><span aria-hidden="true">✓</span> Verbindlich nach unserer Bestätigung</p>
         </div>
 
         <div class="booking__panel reveal">
-          <p class="booking__discount"><strong>10 % Rabatt</strong> auf alle Abholbestellungen.</p>
+          <p class="booking__discount"><strong>10 % Rabatt</strong> auf alle Abholbestellungen · <strong>Kostenlose Lieferung</strong></p>
           <div class="booking__tabs" role="tablist" aria-label="Anfrage auswählen">
             <button class="is-active" type="button" role="tab" aria-selected="true" aria-controls="reservation-form" id="reservation-tab" data-form="reservation">Tisch reservieren</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="order-form" id="order-tab" data-form="order">Essen bestellen</button>
@@ -121,15 +121,29 @@
           </form>
 
           <form class="booking-form" id="order-form" data-kind="order" aria-labelledby="order-tab" hidden>
-            <div class="booking-form__head"><span>02</span><div><h3>Zur Abholung bestellen</h3><p>Gericht wählen oder Nummer aus der Karte eingeben.</p></div></div>
+            <div class="booking-form__head"><span>02</span><div><h3>Essen bestellen</h3><p>Gericht wählen oder Nummer aus der Karte eingeben.</p></div></div>
+            <fieldset class="order-mode">
+              <legend>Abholung oder Lieferung?</legend>
+              <label><input type="radio" name="fulfillment" value="pickup" checked><span><b>Abholung</b><small>10 % Rabatt</small></span></label>
+              <label><input type="radio" name="fulfillment" value="delivery"><span><b>Lieferung</b><small>kostenlos · ohne Rabatt</small></span></label>
+            </fieldset>
             <div class="form__row">
               <div class="field"><label for="order-name">Name</label><input id="order-name" name="name" autocomplete="name" required placeholder="Ihr Name"></div>
               <div class="field"><label for="order-phone">Telefon</label><input id="order-phone" name="phone" type="tel" autocomplete="tel" required placeholder="Ihre Telefonnummer"></div>
             </div>
             <div class="form__row">
-              <div class="field"><label for="order-date">Abholdatum</label><input id="order-date" name="date" type="date" required></div>
-              <div class="field"><label for="order-time">Abholzeit</label><input id="order-time" name="time" type="time" step="60" required></div>
+              <div class="field"><label for="order-date" id="order-date-label">Abholdatum</label><input id="order-date" name="date" type="date" required></div>
+              <div class="field"><label for="order-time" id="order-time-label">Abholzeit</label><input id="order-time" name="time" type="time" step="60" required></div>
             </div>
+            <fieldset class="order-address" id="order-address" hidden disabled>
+              <legend>Lieferadresse</legend>
+              <div class="field"><label for="order-street">Straße &amp; Hausnummer</label><input id="order-street" name="street" autocomplete="address-line1" required placeholder="Straße und Hausnummer"></div>
+              <div class="form__row">
+                <div class="field"><label for="order-zip">PLZ</label><input id="order-zip" name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="5-stellige Postleitzahl" required placeholder="z. B. 22147"></div>
+                <div class="field"><label for="order-city">Ort</label><input id="order-city" name="city" autocomplete="address-level2" required value="Hamburg"></div>
+              </div>
+              <p class="order-address__note">Kostenlose Lieferung, ohne Mindestbestellwert.</p>
+            </fieldset>
             <fieldset class="order-items">
               <legend>Ihre Bestellung</legend>
               <div class="order-row">
@@ -142,7 +156,7 @@
             <datalist id="menu-dishes"></datalist>
             <div class="field field--full"><label for="order-note">Hinweise <small>optional</small></label><textarea id="order-note" name="note" rows="3" placeholder="Soße, Schärfegrad, Allergien oder weitere Wünsche"></textarea></div>
             <dl class="order-breakdown" id="order-breakdown" hidden><div><dt>Zwischensumme</dt><dd id="order-subtotal-value">0,00 €</dd></div><div><dt>10 % Abholrabatt</dt><dd id="order-discount-value">−0,00 €</dd></div></dl>
-            <div class="order-total" id="order-total"><span>Gesamtsumme <small id="order-total-count">0 Artikel</small></span><strong id="order-total-value">0,00 €</strong></div>
+            <div class="order-total" id="order-total"><span>Gesamtsumme <small><span id="order-total-count">0 Artikel</span><span id="order-delivery-hint" hidden> · Lieferung kostenlos</span></small></span><strong id="order-total-value">0,00 €</strong></div>
             <button class="btn btn--gold whatsapp-submit" type="submit"><span aria-hidden="true">●</span> Bestellung per WhatsApp senden</button>
           </form>
           <p class="booking__privacy">WhatsApp öffnet mit Ihrer fertigen Nachricht. Erst nach dem Absenden erhält das Restaurant Ihre Anfrage.</p>
@@ -182,7 +196,7 @@
     <a class="quick-booking__order" href="#booking" data-booking-mode="order"><span aria-hidden="true">●</span>Essen bestellen</a>
   </nav>
   <aside class="menu-cart" id="menu-cart" aria-live="polite" hidden>
-    <div><small>Ihre Bestellung</small><strong><span id="menu-cart-count">0 Artikel</span> · <span id="menu-cart-total">0,00 €</span></strong></div>
+    <div><small id="menu-cart-mode">Ihre Bestellung · Abholung</small><strong><span id="menu-cart-count">0 Artikel</span> · <span id="menu-cart-total">0,00 €</span></strong></div>
     <a class="btn btn--gold btn--sm" href="#booking" data-booking-mode="order">Bestellung prüfen</a>
   </aside>
   <button class="totop" type="button" aria-label="Zum Seitenanfang">↑</button>

@@ -104,7 +104,33 @@ process.chdir(require('node:path').join(__dirname, '..'));
       assert(orderMessage.includes('zur Abholung bestellen'));
       assert(orderMessage.includes('10 % Abholrabatt'));
       assert(orderMessage.includes('Gesamtsumme: 28,53 €'));
+      assert(!orderMessage.includes('Liefer'));
+
+      // Delivery: address required, free of charge, no discount, same opening hours.
+      await page.locator('[name="fulfillment"][value="delivery"]').check();
+      assert(await page.locator('#order-breakdown').isHidden());
+      assert.equal(await page.locator('#order-total-value').textContent(), '31,70 €');
+      assert.equal(await page.locator('#menu-cart-total').textContent(), '31,70 €');
+      await page.evaluate(() => { window.__whatsappUrl = undefined; });
+      await page.locator('#order-form button[type="submit"]').click();
+      assert.equal(await page.evaluate(() => window.__whatsappUrl), undefined, 'Address must be required');
+      await page.locator('#order-street').fill('Teststraße 1');
+      await page.locator('#order-zip').fill('22147');
+      await page.locator('#order-time').fill('16:29');
+      await page.locator('#order-form button[type="submit"]').click();
+      assert.equal(await page.evaluate(() => window.__whatsappUrl), undefined, 'Delivery follows opening hours');
+      await page.locator('#order-time').fill('16:30');
+      await page.locator('#order-form button[type="submit"]').click();
+      const deliveryMessage = decodeURIComponent(await page.evaluate(() => window.__whatsappUrl));
+      assert(deliveryMessage.includes('eine Lieferung bestellen'));
+      assert(deliveryMessage.includes('Lieferadresse: Teststraße 1, 22147 Hamburg'));
+      assert(deliveryMessage.includes('Gesamtsumme: 31,70 €* (Lieferung kostenlos)'));
+      assert(!deliveryMessage.includes('rabatt'));
       await page.locator('#booking').screenshot({path:'tmp/qa/1440-booking.png', style:'.nav,.full-menu-nav,.totop{visibility:hidden !important}'});
+    }
+    if (width < 1440) {
+      await page.locator('#order-tab').click();
+      await page.locator('[name="fulfillment"][value="delivery"]').check();
     }
     const bento4 = page.locator('.row').filter({hasText: 'BENTO 4'});
     await bento4.scrollIntoViewIfNeeded();

@@ -98,7 +98,7 @@ addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') showImage(imageIndex + 1);
 });
 
-/* Reservierung und Abholbestellung per WhatsApp */
+/* Reservierung, Abhol- und Lieferbestellung per WhatsApp */
 const WHATSAPP_NUMBER = '491739268345';
 const bookingTabs = [...document.querySelectorAll('.booking__tabs [role="tab"]')];
 const bookingForms = [...document.querySelectorAll('.booking-form')];
@@ -136,9 +136,10 @@ const menuCart = document.querySelector('#menu-cart');
 const menuCatalog = new Map();
 const priceToCents = price => Math.round(Number(price.replace('.', '').replace(',', '.')) * 100);
 const formatEuros = cents => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
-// Abholrabatt gilt für die ganze Karte.
+// Der Rabatt gilt nur für Abholung. Lieferung ist kostenlos, aber ohne Rabatt.
 const PICKUP_DISCOUNT = 0.1;
 const addToCatalog = (label, price) => menuCatalog.set(label, { price, cents: priceToCents(price) });
+const isDelivery = () => orderForm.elements.fulfillment.value === 'delivery';
 
 if (typeof MENU !== 'undefined') {
   MENU.flatMap(category => category.groups.flatMap(group => group.items)).forEach(item => {
@@ -181,7 +182,7 @@ const orderSummary = () => {
     summary.subtotal += cents;
     return summary;
   }, { count: 0, subtotal: 0 });
-  summary.discount = Math.round(summary.subtotal * PICKUP_DISCOUNT);
+  summary.discount = isDelivery() ? 0 : Math.round(summary.subtotal * PICKUP_DISCOUNT);
   summary.total = summary.subtotal - summary.discount;
   return summary;
 };
@@ -222,6 +223,22 @@ document.querySelector('#add-order-item')?.addEventListener('click', () => {
 });
 
 orderForm?.addEventListener('input', updateOrderTotal);
+
+const updateFulfillment = () => {
+  const delivery = isDelivery();
+  const address = document.querySelector('#order-address');
+  address.hidden = !delivery;
+  address.disabled = !delivery;
+  document.querySelector('#order-date-label').textContent = delivery ? 'Lieferdatum' : 'Abholdatum';
+  document.querySelector('#order-time-label').textContent = delivery ? 'Lieferzeit' : 'Abholzeit';
+  document.querySelector('#order-delivery-hint').hidden = !delivery;
+  document.querySelector('#menu-cart-mode').textContent = `Ihre Bestellung · ${delivery ? 'Lieferung' : 'Abholung'}`;
+  updateOrderTotal();
+};
+orderForm?.querySelectorAll('[name="fulfillment"]').forEach(input => input.addEventListener('change', updateFulfillment));
+// Der Browser kann die Auswahl nach einem Neuladen wiederherstellen.
+addEventListener('pageshow', updateFulfillment);
+
 document.addEventListener('click', event => {
   const button = event.target.closest('.menu-add');
   if (!button) return;
@@ -280,6 +297,7 @@ bookingForms.forEach(form => form.addEventListener('submit', event => {
       value(form, 'note') ? `Wünsche: ${value(form, 'note')}` : null
     ];
   } else {
+    const delivery = isDelivery();
     const { subtotal, discount, total } = orderSummary();
     const items = [...form.querySelectorAll('.order-row')].map(row => {
       const dish = row.querySelector('[name="item"]').value.trim();
@@ -288,13 +306,14 @@ bookingForms.forEach(form => form.addEventListener('submit', event => {
       return `• ${quantity}× ${dish}${entry ? ` — ${formatEuros(entry.cents * Number(quantity))}` : ''}`;
     });
     lines = [
-      'Guten Tag, ich möchte zur Abholung bestellen:', '',
+      `Guten Tag, ich möchte ${delivery ? 'eine Lieferung' : 'zur Abholung'} bestellen:`, '',
       ...common,
-      `Abholung: ${dateLabel(value(form, 'date'))}, ${value(form, 'time')} Uhr`, '',
+      `${delivery ? 'Lieferung' : 'Abholung'}: ${dateLabel(value(form, 'date'))}, ${value(form, 'time')} Uhr`,
+      delivery ? `Lieferadresse: ${value(form, 'street')}, ${value(form, 'zip')} ${value(form, 'city')}` : null, '',
       'Bestellung:', ...items, '',
       discount ? `*Zwischensumme:* ${formatEuros(subtotal)}` : null,
       discount ? `*10 % Abholrabatt:* −${formatEuros(discount)}` : null,
-      subtotal ? `*Gesamtsumme: ${formatEuros(total)}*` : null,
+      subtotal ? `*Gesamtsumme: ${formatEuros(total)}*${delivery ? ' (Lieferung kostenlos)' : ''}` : null,
       value(form, 'note') ? `Hinweise: ${value(form, 'note')}` : null
     ];
   }
